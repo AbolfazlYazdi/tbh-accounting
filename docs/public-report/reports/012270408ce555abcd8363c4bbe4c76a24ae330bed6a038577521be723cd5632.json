@@ -1,0 +1,58 @@
+{
+  "workspaceName": "سفر تربت جام",
+  "baseCurrency": "IRT",
+  "generatedAt": "2026-12-28T22:12:42.834Z",
+  "expiresAt": null,
+  "members": [
+    {
+      "id": "bbc0fc42-21a5-44ab-8c62-a1aa2bcc0777",
+      "name": "Aboli"
+    },
+    {
+      "id": "a0f8d493-c5ed-4db4-9f64-1c97874cb7a3",
+      "name": "PDJ"
+    },
+    {
+      "id": "2959ff2e-d9e6-4998-bf88-a3765fea510f",
+      "name": "Abolfazl Yazdi"
+    }
+  ],
+  "transactions": [
+    {
+      "title": "فروش",
+      "type": "INCOME",
+      "amount": 500,
+      "currency": "IRT",
+      "base_amount": 500,
+      "occurred_at": "2026-12-28T20:53:10.601Z",
+      "payer_member_id": "a0f8d493-c5ed-4db4-9f64-1c97874cb7a3"
+    },
+    {
+      "title": "فروش زاپاس ماشین",
+      "type": "INCOME",
+      "amount": 1500000,
+      "currency": "IRT",
+      "base_amount": 1500000,
+      "occurred_at": "2026-12-28T20:51:49.460Z",
+      "payer_member_id": "2959ff2e-d9e6-4998-bf88-a3765fea510f"
+    },
+    {
+      "title": "لاستیک",
+      "type": "EXPENSE",
+      "amount": 5000000,
+      "currency": "IRT",
+      "base_amount": 5000000,
+      "occurred_at": "2026-12-28T20:47:50.202Z",
+      "payer_member_id": "2959ff2e-d9e6-4998-bf88-a3765fea510f"
+    },
+    {
+      "title": "شام",
+      "type": "EXPENSE",
+      "amount": 2000000,
+      "currency": "IRT",
+      "base_amount": 2000000,
+      "occurred_at": "2026-12-28T20:34:02.546Z",
+      "payer_member_id": "2959ff2e-d9e6-4998-bf88-a3765fea510f"
+    }
+  ]
+}
