@@ -1,0 +1,12 @@
+{
+  "name": "tbh-accounting",
+  "version": "3.0.0",
+  "type": "module",
+  "description": "TbH Modular Telegram Serverless Accounting Platform (Zero-Dependency)",
+  "scripts": {
+    "test": "node tests/core.test.js",
+    "status": "npx tgcloud status",
+    "deploy": "npx tgcloud push",
+    "migrate": "npx tgcloud migrate"
+  }
+}

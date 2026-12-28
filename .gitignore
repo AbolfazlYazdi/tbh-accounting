@@ -1,0 +1,4 @@
+node_modules/
+.tgcloud/
+.DS_Store
+*.log

@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>TbH Accounting</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <select id="workspaceSelect" class="select-ws"></select>
+    <div class="topbar-actions">
+      <button id="btnNewWs" class="btn-icon" title="New Workspace">➕</button>
+      <button id="btnToggleLang" class="btn-icon" title="Language">🌐</button>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="dashboard" data-i18n="tab_dashboard">داشبورد</button>
+    <button class="tab" data-tab="tx" data-i18n="tab_tx">ثبت</button>
+    <button class="tab" data-tab="settlement" data-i18n="tab_settlement">تسویه</button>
+    <button class="tab" data-tab="members" data-i18n="tab_members">اعضا</button>
+    <button class="tab" data-tab="settings" data-i18n="tab_settings">تنظیمات</button>
+  </nav>
+
+  <main id="app">
+    <!-- ۱. داشبورد و گزارش‌ها -->
+    <section id="view-dashboard" class="view active">
+      <div class="card summary-card">
+        <div class="muted" data-i18n="your_balance">وضعیت خالص شما</div>
+        <div id="myBalanceValue" class="balance-big">۰</div>
+        <div class="row-gap" style="margin-top:10px">
+          <div class="pill"><span class="muted" data-i18n="total_expense">کل هزینه:</span> <strong id="totalExpenseVal">۰</strong></div>
+          <div class="pill"><span class="muted" data-i18n="total_income">کل درآمد:</span> <strong id="totalIncomeVal">۰</strong></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row-between">
+          <h3 data-i18n="recent_tx">تراکنش‌های اخیر</h3>
+          <button id="btnExportCsv" class="btn-sm" data-i18n="btn_csv">خروجی CSV</button>
+        </div>
+        <div id="txList" class="list"></div>
+      </div>
+
+      <div class="card">
+        <h3 data-i18n="category_breakdown">خلاصه دسته‌بندی‌ها</h3>
+        <div id="categoryList" class="list"></div>
+      </div>
+
+      <div class="card">
+        <h3 data-i18n="accounts_title">موجودی حساب‌ها</h3>
+        <div id="accountList" class="list"></div>
+      </div>
+    </section>
+
+    <!-- ۲. ثبت هزینه، درآمد و انتقال داخلی -->
+    <section id="view-tx" class="view">
+      <div class="subtabs">
+        <button class="subtab active" data-txtype="EXPENSE" data-i18n="tx_expense">هزینه</button>
+        <button class="subtab" data-txtype="INCOME" data-i18n="tx_income">درآمد</button>
+        <button class="subtab" data-txtype="TRANSFER" data-i18n="tx_transfer">انتقال داخلی</button>
+      </div>
+
+      <form id="txForm" class="card form">
+        <label>
+          <span data-i18n="lbl_title">عنوان</span>
+          <input type="text" id="txTitle" required placeholder="مثلاً: شام رستوران" />
+        </label>
+
+        <div class="grid-2">
+          <label>
+            <span data-i18n="lbl_amount">مبلغ (عدد صحیح)</span>
+            <input type="number" id="txAmount" required min="1" step="1" inputmode="numeric" />
+          </label>
+          <label>
+            <span data-i18n="lbl_currency">ارز</span>
+            <select id="txCurrency">
+              <option value="IRT">تومان (IRT)</option>
+              <option value="IRR">ریال (IRR)</option>
+              <option value="USD">دلار (USD)</option>
+              <option value="EUR">یورو (EUR)</option>
+            </select>
+          </label>
+        </div>
+
+        <div id="fxRateBox" class="grid-2 hidden">
+          <label>
+            <span data-i18n="lbl_fx_num">نرخ تبدیل (صورت)</span>
+            <input type="number" id="txRateNum" min="1" step="1" value="1" />
+          </label>
+          <label>
+            <span data-i18n="lbl_fx_den">مخرج نرخ</span>
+            <input type="number" id="txRateDen" min="1" step="1" value="1" />
+          </label>
+        </div>
+
+        <div id="txMemberRow">
+          <label>
+            <span id="lblPayerReceiver" data-i18n="lbl_payer">پرداخت‌کننده</span>
+            <select id="txPayerMember"></select>
+          </label>
+        </div>
+
+        <div class="grid-2">
+          <label id="fromAccWrap">
+            <span data-i18n="lbl_from_acc">حساب مبدأ</span>
+            <select id="txFromAccount"></select>
+          </label>
+          <label id="toAccWrap" class="hidden">
+            <span data-i18n="lbl_to_acc">حساب مقصد</span>
+            <select id="txToAccount"></select>
+          </label>
+          <label id="catWrap">
+            <span data-i18n="lbl_category">دسته‌بندی</span>
+            <select id="txCategory"></select>
+          </label>
+        </div>
+
+        <div id="splitSection">
+          <label>
+            <span data-i18n="lbl_split_method">روش تقسیم</span>
+            <select id="txSplitMethod">
+              <option value="EQUAL" data-i18n="split_equal">تقسیم مساوی</option>
+              <option value="EXACT" data-i18n="split_exact">مبلغ دلخواه</option>
+              <option value="PERCENT" data-i18n="split_percent">درصدی (مجموع ۱۰۰٪)</option>
+              <option value="WEIGHT" data-i18n="split_weight">ضریبی</option>
+            </select>
+          </label>
+
+          <div class="participants-box">
+            <div class="muted" data-i18n="lbl_participants">افراد مشمول:</div>
+            <div id="participantsList" class="list"></div>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary" data-i18n="btn_submit_tx">ثبت نهایی</button>
+      </form>
+    </section>
+
+    <!-- ۳. تسویه هوشمند -->
+    <section id="view-settlement" class="view">
+      <div class="card">
+        <h3 data-i18n="smart_settlements">پیشنهاد تسویه هوشمند</h3>
+        <div id="settlementSuggestions" class="list"></div>
+      </div>
+
+      <div class="card">
+        <h3 data-i18n="pending_settlements">تسویه‌های در انتظار تأیید و تاریخچه</h3>
+        <div id="settlementHistory" class="list"></div>
+      </div>
+    </section>
+
+    <!-- ۴. اعضا، دعوت و مجوزها -->
+    <section id="view-members" class="view">
+      <div class="card">
+        <h3 data-i18n="join_requests_title">درخواست‌های عضویت در انتظار تأیید</h3>
+        <div id="joinRequestsList" class="list"></div>
+      </div>
+
+      <div class="card">
+        <h3 data-i18n="members_list_title">اعضای فعال</h3>
+        <div id="membersList" class="list"></div>
+      </div>
+
+      <div class="card form">
+        <h3 data-i18n="add_offline_title">افزودن عضو بدون تلگرام</h3>
+        <input type="text" id="offlineMemberName" placeholder="نام عضو (مثلاً: علی)" />
+        <button id="btnAddOffline" class="btn-primary" data-i18n="btn_add_offline">افزودن عضو</button>
+      </div>
+
+      <div class="card form">
+        <h3 data-i18n="invite_tools_title">دعوت‌نامه امن</h3>
+        <button id="btnCreateInvite" class="btn-primary" data-i18n="btn_create_invite">ساخت کد و لینک دعوت</button>
+        <div id="inviteCodeBox" class="code-box hidden"></div>
+      </div>
+    </section>
+
+    <!-- ۵. تنظیمات فضا، حساب‌ها، گزارش عمومی وب و بکاپ -->
+    <section id="view-settings" class="view">
+      <div class="card form">
+        <h3 data-i18n="add_account_title">تعریف حساب / صندوق جدید</h3>
+        <input type="text" id="newAccName" placeholder="مثلاً: کارت بانکی مشترک" />
+        <div class="grid-2">
+          <select id="newAccType">
+            <option value="CASH">صندوق نقدی</option>
+            <option value="CARD">کارت بانکی</option>
+            <option value="BANK">حساب بانکی</option>
+            <option value="SHARED_WALLET">کیف پول مشترک</option>
+            <option value="MEMBER_PERSONAL">حساب شخصی</option>
+          </select>
+          <input type="number" id="newAccInit" value="0" placeholder="موجودی اولیه" />
+        </div>
+        <button id="btnCreateAccount" class="btn-primary" data-i18n="btn_add_acc">ساخت حساب</button>
+      </div>
+
+      <div class="card form">
+        <h3 data-i18n="add_cat_title">ساخت دسته‌بندی جدید</h3>
+        <div class="grid-2">
+          <input type="text" id="newCatName" placeholder="نام دسته‌بندی" />
+          <select id="newCatType">
+            <option value="EXPENSE">هزینه</option>
+            <option value="INCOME">درآمد</option>
+          </select>
+        </div>
+        <button id="btnCreateCat" class="btn-primary" data-i18n="btn_add_cat">ساخت دسته‌بندی</button>
+      </div>
+
+      <div class="card form">
+        <h3 data-i18n="public_report_title">انتشار گزارش عمومی وب (GitHub Pages)</h3>
+        <label class="row-check">
+          <input type="checkbox" id="pubIncludeBalances" />
+          <span data-i18n="lbl_pub_balances">نمایش بدهی و طلب فردی اعضا (به‌صورت پیش‌فرض خاموش)</span>
+        </label>
+        <button id="btnCreatePublicReport" class="btn-primary" data-i18n="btn_pub_create">ایجاد لینک گزارش عمومی</button>
+        <div id="publicReportBox" class="code-box hidden"></div>
+        <div id="publicReportsList" class="list"></div>
+      </div>
+
+      <div class="card form">
+        <h3 data-i18n="backup_github_title">تنظیمات بکاپ تلگرام و GitHub Pages</h3>
+        <input type="text" id="setBackupChannel" placeholder="شناسه کانال خصوصی بکاپ (-100...)" />
+        <input type="password" id="setBackupSecret" placeholder="کلید ۶۴ کاراکتری AES-256 (اختیاری)" />
+        <input type="text" id="setGithubRepo" placeholder="مخزن گیت‌هاب (مثلاً: user/tbh-accounting)" />
+        <input type="password" id="setGithubToken" placeholder="GitHub Token با دسترسی Contents" />
+        <button id="btnSaveIntegrations" class="btn-primary" data-i18n="btn_save_settings">ذخیره امن تنظیمات</button>
+        <button id="btnExportBackup" class="btn-secondary" data-i18n="btn_backup">دریافت / ارسال بکاپ JSON</button>
+      </div>
+
+      <div class="card">
+        <div class="row-between">
+          <h3 data-i18n="audit_title">تاریخچه رویدادها (Audit Log)</h3>
+          <button id="btnLoadAudit" class="btn-sm" data-i18n="btn_refresh">بارگذاری</button>
+        </div>
+        <div id="auditList" class="list"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

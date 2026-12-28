@@ -1,0 +1,34 @@
+name: TbH CI & Optional Deploy
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test-accounting-core:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Run Accounting Core & Crypto Unit Tests
+        run: node tests/core.test.js
+
+  deploy-tgcloud:
+    needs: test-accounting-core
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push' && secrets.TGCLOUD_TOKEN != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install tgcloud CLI
+        run: npm install -g @tgcloud/cli
+      - name: Push to Telegram Serverless
+        env:
+          TGCLOUD_TOKEN: ${{ secrets.TGCLOUD_TOKEN }}
+        run: tgcloud push

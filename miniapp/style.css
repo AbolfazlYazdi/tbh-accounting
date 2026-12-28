@@ -1,0 +1,96 @@
+:root {
+  --bg: var(--tg-theme-bg-color, #ffffff);
+  --sec-bg: var(--tg-theme-secondary-bg-color, #f4f4f5);
+  --text: var(--tg-theme-text-color, #18181b);
+  --hint: var(--tg-theme-hint-color, #71717a);
+  --btn: var(--tg-theme-button-color, #2563eb);
+  --btn-text: var(--tg-theme-button-text-color, #ffffff);
+  --radius: 12px;
+}
+
+* { box-sizing: border-box; font-family: Vazirmatn, system-ui, -apple-system, sans-serif; }
+body { margin: 0; background: var(--sec-bg); color: var(--text); padding-bottom: 28px; }
+
+.topbar {
+  display: flex; gap: 8px; align-items: center; justify-content: space-between;
+  padding: 10px 12px; background: var(--bg); border-bottom: 1px solid rgba(128,128,128,.15);
+}
+.select-ws {
+  flex: 1; padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(128,128,128,.3);
+  background: var(--sec-bg); color: var(--text); font-size: 14px;
+}
+.topbar-actions { display: flex; gap: 6px; }
+.btn-icon {
+  border: none; background: var(--sec-bg); color: var(--text);
+  width: 36px; height: 36px; border-radius: 8px; cursor: pointer; font-size: 16px;
+}
+
+.tabs { display: flex; background: var(--bg); padding: 6px 8px; gap: 4px; }
+.tab {
+  flex: 1; padding: 8px 2px; border: none; border-radius: 8px;
+  background: transparent; color: var(--hint); font-weight: 600; cursor: pointer; font-size: 12px;
+}
+.tab.active { background: var(--btn); color: var(--btn-text); }
+
+.subtabs { display: flex; gap: 6px; margin-bottom: 10px; }
+.subtab {
+  flex: 1; padding: 8px; border: 1px solid rgba(128,128,128,.25); border-radius: 8px;
+  background: var(--bg); color: var(--text); font-size: 13px; cursor: pointer;
+}
+.subtab.active { background: var(--btn); color: var(--btn-text); border-color: var(--btn); }
+
+main { padding: 12px; }
+.view { display: none; }
+.view.active { display: block; }
+
+.card {
+  background: var(--bg); border-radius: var(--radius); padding: 14px;
+  margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.05);
+}
+.card h3 { margin: 0 0 10px; font-size: 14px; }
+.muted { color: var(--hint); font-size: 12px; }
+.balance-big { font-size: 26px; font-weight: 700; margin-top: 6px; }
+.balance-pos { color: #16a34a; }
+.balance-neg { color: #dc2626; }
+
+.row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+.row-gap { display: flex; gap: 8px; flex-wrap: wrap; }
+.row-check { display: flex !important; flex-direction: row !important; align-items: center; gap: 8px; font-size: 13px; }
+.pill { background: var(--sec-bg); padding: 6px 10px; border-radius: 8px; font-size: 12px; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+.list { display: flex; flex-direction: column; gap: 8px; }
+.list-row {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  padding: 8px 10px; background: var(--sec-bg); border-radius: 8px; font-size: 13px;
+}
+.code-box {
+  background: var(--sec-bg); padding: 10px; border-radius: 8px;
+  font-size: 12px; word-break: break-all; user-select: all;
+}
+
+.form { display: flex; flex-direction: column; gap: 10px; }
+.form label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; }
+.form input, .form select {
+  padding: 9px; border-radius: 8px; border: 1px solid rgba(128,128,128,.3);
+  background: var(--sec-bg); color: var(--text); font-size: 13px; width: 100%;
+}
+.btn-primary {
+  padding: 11px; border: none; border-radius: 10px;
+  background: var(--btn); color: var(--btn-text); font-size: 14px; font-weight: 600; cursor: pointer;
+}
+.btn-secondary {
+  padding: 10px; border: 1px solid var(--btn); border-radius: 10px;
+  background: transparent; color: var(--btn); font-size: 14px; font-weight: 600; cursor: pointer;
+}
+.btn-sm {
+  padding: 5px 9px; border: none; border-radius: 6px;
+  background: var(--btn); color: var(--btn-text); font-size: 11px; cursor: pointer;
+}
+.btn-danger { background: #dc2626; color: #fff; }
+
+.toast {
+  position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+  background: #18181b; color: #fff; padding: 10px 16px; border-radius: 8px; font-size: 13px; z-index: 99;
+}
+.hidden { display: none !important; }

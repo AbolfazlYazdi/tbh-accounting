@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TbH — گزارش عمومی مالی</title>
+  <style>
+    :root { --bg: #f4f5f7; --card: #ffffff; --text: #18181b; --muted: #6b7280; --accent: #2563eb; }
+    * { box-sizing: border-box; font-family: Vazirmatn, Tahoma, system-ui, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 20px; }
+    .container { max-width: 860px; margin: 0 auto; }
+    .card { background: var(--card); border-radius: 14px; padding: 18px; margin-bottom: 16px; box-shadow: 0 2px 8px rgba(0,0,0,.05); }
+    .header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .badge { background: #e0e7ff; color: #1d4ed8; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    .muted { color: var(--muted); font-size: 13px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
+    th, td { text-align: start; padding: 10px 8px; border-bottom: 1px solid #e5e7eb; }
+    th { color: var(--muted); font-weight: 600; }
+    .pos { color: #15803d; font-weight: 700; }
+    .neg { color: #b91c1c; font-weight: 700; }
+    .error { color: #b91c1c; text-align: center; padding: 40px 20px; }
+    .btn { border: 1px solid #d1d5db; background: #fff; border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div id="content" class="card">در حال بارگذاری گزارش...</div>
+  </div>
+  <script>
+    let lang = 'fa';
+    const faDigits = ['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹'];
+    function fmt(n) {
+      const s = Number(n || 0).toLocaleString('en-US');
+      return lang === 'fa' ? s.replace(/\d/g, d => faDigits[Number(d)]) : s;
+    }
+    async function sha256Hex(text) {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+      return Array.from(new Uint8Array(buf), b => b.toString(16).padStart(2, '0')).join('');
+    }
+    function render(report) {
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === 'fa' ? 'rtl' : 'ltr';
+      const memberMap = Object.fromEntries((report.members || []).map(m => [m.id, m.name]));
+      const totalExp = (report.transactions || []).filter(t => t.type === 'EXPENSE').reduce((s, t) => s + t.base_amount, 0);
+      const totalInc = (report.transactions || []).filter(t => t.type === 'INCOME').reduce((s, t) => s + t.base_amount, 0);
+
+      let balancesHtml = '';
+      if (report.memberBalances) {
+        const rows = Object.entries(report.memberBalances).map(([id, val]) => `
+          <tr>
+            <td>${memberMap[id] || id}</td>
+            <td class="${val > 0 ? 'pos' : val < 0 ? 'neg' : ''}">${fmt(val)} ${report.baseCurrency}</td>
+          </tr>`).join('');
+        balancesHtml = `
+          <div class="card">
+            <h3>${lang === 'fa' ? 'وضعیت بدهی و طلب اعضا' : 'Member Balances'}</h3>
+            <table><thead><tr><th>${lang === 'fa' ? 'عضو' : 'Member'}</th><th>${lang === 'fa' ? 'مانده' : 'Balance'}</th></tr></thead><tbody>${rows}</tbody></table>
+          </div>`;
+      }
+
+      const txRows = (report.transactions || []).map(t => `
+        <tr>
+          <td>${(t.occurred_at || '').slice(0, 10)}</td>
+          <td>${t.title}</td>
+          <td>${t.type}</td>
+          <td>${memberMap[t.payer_member_id] || '—'}</td>
+          <td><strong>${fmt(t.base_amount)}</strong> ${report.baseCurrency}</td>
+        </tr>`).join('');
+
+      document.getElementById('content').outerHTML = `
+        <div id="content">
+          <div class="card">
+            <div class="header">
+              <div>
+                <h2 style="margin:0">${report.workspaceName}</h2>
+                <div class="muted">${lang === 'fa' ? 'گزارش عمومی فقط‌خواندنی | تاریخ تولید:' : 'Read-only Public Report | Generated:'} ${(report.generatedAt || '').slice(0, 16).replace('T', ' ')} UTC</div>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center">
+                <span class="badge">${report.baseCurrency}</span>
+                <button class="btn" id="toggleLangBtn">${lang === 'fa' ? 'English' : 'فارسی'}</button>
+              </div>
+            </div>
+            <div style="display:flex;gap:20px;margin-top:16px;flex-wrap:wrap">
+              <div><span class="muted">${lang === 'fa' ? 'مجموع هزینه‌ها:' : 'Total Expenses:'}</span> <strong>${fmt(totalExp)} ${report.baseCurrency}</strong></div>
+              <div><span class="muted">${lang === 'fa' ? 'مجموع درآمدها:' : 'Total Income:'}</span> <strong>${fmt(totalInc)} ${report.baseCurrency}</strong></div>
+              <div><span class="muted">${lang === 'fa' ? 'تعداد اعضا:' : 'Members:'}</span> <strong>${fmt((report.members || []).length)}</strong></div>
+            </div>
+          </div>
+          ${balancesHtml}
+          <div class="card">
+            <h3>${lang === 'fa' ? 'فهرست تراکنش‌ها' : 'Transactions'}</h3>
+            <table>
+              <thead><tr>
+                <th>${lang === 'fa' ? 'تاریخ' : 'Date'}</th>
+                <th>${lang === 'fa' ? 'عنوان' : 'Title'}</th>
+                <th>${lang === 'fa' ? 'نوع' : 'Type'}</th>
+                <th>${lang === 'fa' ? 'پرداخت‌کننده / دریافت‌کننده' : 'Member'}</th>
+                <th>${lang === 'fa' ? 'مبلغ' : 'Amount'}</th>
+              </tr></thead>
+              <tbody>${txRows || `<tr><td colspan="5" class="muted">—</td></tr>`}</tbody>
+            </table>
+          </div>
+        </div>`;
+
+      document.getElementById('toggleLangBtn').addEventListener('click', () => {
+        lang = lang === 'fa' ? 'en' : 'fa';
+        render(report);
+      });
+    }
+
+    async function load() {
+      const params = new URLSearchParams(location.search);
+      const token = params.get('t');
+      if (!token) {
+        document.getElementById('content').innerHTML = '<div class="error">لینک گزارش نامعتبر است (توکن یافت نشد).</div>';
+        return;
+      }
+      try {
+        const hash = await sha256Hex(token);
+        const res = await fetch(`./reports/${hash}.json`, { cache: 'no-store' });
+        if (!res.ok) throw new Error('گزارش یافت نشد یا دسترسی آن لغو شده است.');
+        const report = await res.json();
+        if (report.expiresAt && new Date(report.expiresAt) < new Date()) {
+          throw new Error('اعتبار زمانی این لینک گزارش به پایان رسیده است.');
+        }
+        render(report);
+      } catch (err) {
+        document.getElementById('content').innerHTML = `<div class="error">${err.message}</div>`;
+      }
+    }
+    load();
+  </script>
+</body>
+</html>

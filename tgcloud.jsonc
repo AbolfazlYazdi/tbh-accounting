@@ -1,0 +1,13 @@
+{
+  // پیکربندی رسمی Telegram Serverless (مطابق داکیومنتیشن رسمی)
+  "static": {
+    "source": "miniapp",
+    "spa": false
+  },
+  "schedules": {
+    "hourly-jobs": {
+      "task": "hourly",
+      "cron": "0 * * * *"
+    }
+  }
+}
